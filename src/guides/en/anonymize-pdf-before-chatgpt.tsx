@@ -21,7 +21,7 @@ const steps: GuideStep[] = [
   },
   {
     title: 'Export, then check.',
-    text: 'The export replaces each piece of data with a "[REDACTED]" block, removes the text from the file and strips the metadata. Then copy and paste all the text: nothing hidden should reappear ([see the 5 tests](/en/guides/check-pdf-redaction)).',
+    text: 'The export removes each piece of data from the file, replaces it with a black box and strips the metadata. Then copy and paste all the text: nothing hidden should reappear ([see the 5 tests](/en/guides/check-pdf-redaction)).',
   },
 ];
 
@@ -97,7 +97,7 @@ export const anonymizePdfBeforeChatgpt: Guide = {
         <>
           <Steps steps={steps} />
           <P>
-            You can then give the exported file to ChatGPT. Say in your prompt that "[REDACTED]" replaces data removed on purpose: the assistant will not try to guess it.
+            You can then give the exported file to ChatGPT. Say in your prompt that some data was removed on purpose: the assistant will not try to guess it.
           </P>
           <GuideCta />
         </>

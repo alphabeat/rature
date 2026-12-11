@@ -21,7 +21,7 @@ const steps: GuideStep[] = [
   },
   {
     title: 'Exportez, puis vérifiez.',
-    text: 'L\'export remplace chaque donnée par un bloc « [OCCULTÉ] », retire le texte du fichier et supprime les métadonnées. Faites ensuite un copier-coller de tout le texte : rien de masqué ne doit réapparaître ([voir les 5 tests](/guides/verifier-caviardage-pdf)).',
+    text: 'L\'export retire chaque donnée du fichier, la remplace par un bloc noir et supprime les métadonnées. Faites ensuite un copier-coller de tout le texte : rien de masqué ne doit réapparaître ([voir les 5 tests](/guides/verifier-caviardage-pdf)).',
   },
 ];
 
@@ -97,7 +97,7 @@ export const anonymiserPdfAvantChatgpt: Guide = {
         <>
           <Steps steps={steps} />
           <P>
-            Vous pouvez ensuite donner le fichier exporté à ChatGPT. Précisez dans votre demande que « [OCCULTÉ] » remplace des données retirées volontairement : l'assistant ne cherchera pas à les deviner.
+            Vous pouvez ensuite donner le fichier exporté à ChatGPT. Précisez dans votre demande que des données ont été retirées volontairement : l'assistant ne cherchera pas à les deviner.
           </P>
           <GuideCta />
         </>

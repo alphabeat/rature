@@ -153,7 +153,7 @@ export const verifierCaviardagePdf: Guide = {
         <>
           <Ul
             items={[
-              '**Le texte est retiré, pas recouvert.** Chaque donnée sélectionnée est supprimée du contenu de la page, puis remplacée par un bloc « [OCCULTÉ] ».',
+              '**Le texte est retiré, pas recouvert.** Chaque donnée sélectionnée est supprimée du contenu de la page, puis remplacée par un bloc noir.',
               '**Les images sont traitées.** Les logos, signatures et tampons sélectionnés sont occultés ou supprimés du fichier.',
               '**Les métadonnées sont effacées** à l\'export : titre, auteur, logiciel et dates d\'origine.',
               '**Tout se passe dans votre navigateur.** Le PDF n\'est envoyé à aucun serveur, et le code est ouvert ([GitHub](https://github.com/alphabeat/rature)) : chacun peut vérifier ce qu\'il fait.',

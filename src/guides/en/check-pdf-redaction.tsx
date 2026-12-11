@@ -153,7 +153,7 @@ export const checkPdfRedaction: Guide = {
         <>
           <Ul
             items={[
-              '**The text is removed, not covered.** Each selected piece of data is deleted from the page content, then replaced with a "[REDACTED]" block.',
+              '**The text is removed, not covered.** Each selected piece of data is deleted from the page content, then replaced with a black box.',
               '**Images are handled.** Selected logos, signatures and stamps are hidden or removed from the file.',
               '**Metadata is stripped** on export: original title, author, software and dates.',
               '**Everything happens in your browser.** The PDF is not sent to any server, and the code is open source ([GitHub](https://github.com/alphabeat/rature)): anyone can check what it does.',

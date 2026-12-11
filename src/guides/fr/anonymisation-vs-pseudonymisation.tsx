@@ -63,7 +63,7 @@ export const anonymisationVsPseudonymisation: Guide = {
           <Ul
             items={[
               '**Pseudonymisée** : « Mme A, Présidente de la société X, Lyon ». La méthode suggérée par le CNB : des initiales fictives et une zone géographique plus large. Avec la table « A = Camille Dufresne », on revient à l\'original.',
-              '**Caviardée (Rature)** : « Mme [OCCULTÉ], Présidente de [OCCULTÉ], [OCCULTÉ] ». Les identifiants directs sont retirés du fichier, sans table de correspondance.',
+              '**Caviardée (Rature)** : « Mme ████, Présidente de ████, ████ ». Les identifiants directs sont retirés du fichier et remplacés par des blocs noirs, sans table de correspondance.',
               '**Anonymisée** : « La représentante légale du client ». Il faut aussi retirer ce qui permet de recouper : la fonction précise, la ville, la date, le montant. C\'est le contexte qui décide.',
             ]}
           />
@@ -179,7 +179,7 @@ export const anonymisationVsPseudonymisation: Guide = {
     },
     {
       q: 'Rature fait-il de la pseudonymisation ?',
-      a: 'Pas encore. Rature retire les données et les remplace par un bloc « [OCCULTÉ] ». Le remplacement par pseudonyme cohérent est en préparation.',
+      a: 'Pas encore. Rature retire les données et les remplace par un bloc noir. Le remplacement par pseudonyme cohérent est en préparation.',
     },
   ],
   sources: [

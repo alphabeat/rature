@@ -63,7 +63,7 @@ export const anonymizationVsPseudonymization: Guide = {
           <Ul
             items={[
               '**Pseudonymized**: "Ms A, President of company X, Lyon". The method suggested by the French national bar council (CNB): fictitious initials and a wider geographic area. With the table "A = Camille Dufresne", you get back to the original.',
-              '**Redacted (Rature)**: "Ms [REDACTED], President of [REDACTED], [REDACTED]". Direct identifiers are removed from the file, with no mapping table.',
+              '**Redacted (Rature)**: "Ms ████, President of ████, ████". Direct identifiers are removed from the file and replaced with black boxes, with no mapping table.',
               '**Anonymized**: "The client\'s legal representative". You also need to remove what allows cross-checking: the precise role, the city, the date, the amount. Context decides.',
             ]}
           />
@@ -179,7 +179,7 @@ export const anonymizationVsPseudonymization: Guide = {
     },
     {
       q: 'Does Rature do pseudonymization?',
-      a: 'Not yet. Rature removes the data and replaces it with a "[REDACTED]" block. Replacement with consistent pseudonyms is in the works.',
+      a: 'Not yet. Rature removes the data and replaces it with a black box. Replacement with consistent pseudonyms is in the works.',
     },
   ],
   sources: [
