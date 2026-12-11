@@ -43,6 +43,8 @@ function ProWaitlistInner({ source, className }: ProWaitlistProps) {
 
   const cardRef = useRef<HTMLDivElement>(null);
   const isHome = source === 'home';
+  // Same Brevo list, but the dialog asks about reading scans instead of selling Pro.
+  const isScan = source === 'scan';
 
   // Fires once the card is actually on screen: on the home page it sits below the fold.
   // The navbar button is on every public page, so its views would just mirror page views.
@@ -83,7 +85,14 @@ function ProWaitlistInner({ source, className }: ProWaitlistProps) {
 
   return (
     <>
-      {source === 'nav' ? (
+      {isScan ? (
+        <div ref={cardRef} className={cn('flex flex-col items-start gap-2', className)}>
+          <p className="text-fg-muted leading-relaxed">{t('waitlist.scan.cta')}</p>
+          <Button variant="secondary" size="sm" onClick={() => handleOpenChange(true)}>
+            {t('waitlist.scan.action')}
+          </Button>
+        </div>
+      ) : source === 'nav' ? (
         <button
           type="button"
           onClick={() => handleOpenChange(true)}
@@ -140,7 +149,7 @@ function ProWaitlistInner({ source, className }: ProWaitlistProps) {
             <div className="flex flex-col items-center gap-3 text-center">
               <CheckCircle size={28} strokeWidth={1.5} className="text-accent" aria-hidden="true" />
               <AlertDialogTitle className="text-base">{t('waitlist.success.title')}</AlertDialogTitle>
-              <AlertDialogDescription className="text-sm">{t('waitlist.success.desc')}</AlertDialogDescription>
+              <AlertDialogDescription className="text-sm">{t(isScan ? 'waitlist.scan.successDesc' : 'waitlist.success.desc')}</AlertDialogDescription>
               <AlertDialogCancel asChild>
                 <Button variant="secondary" size="sm" className="mt-2">{t('waitlist.close')}</Button>
               </AlertDialogCancel>
@@ -148,8 +157,10 @@ function ProWaitlistInner({ source, className }: ProWaitlistProps) {
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <AlertDialogTitle className="text-base">{t('waitlist.title')}</AlertDialogTitle>
-                <AlertDialogDescription className="text-sm">{t('waitlist.desc')}</AlertDialogDescription>
+                <AlertDialogTitle className="text-base">{t(isScan ? 'waitlist.scan.title' : 'waitlist.title')}</AlertDialogTitle>
+                <AlertDialogDescription className="text-sm">{t(isScan ? 'waitlist.scan.desc' : 'waitlist.desc')}</AlertDialogDescription>
+                {!isScan && (
+                <>
                 <ul className="flex flex-col gap-1.5 text-sm text-fg-muted">
                   {BENEFITS.map(key => (
                     <li key={key} className="flex gap-2">
@@ -159,6 +170,8 @@ function ProWaitlistInner({ source, className }: ProWaitlistProps) {
                   ))}
                 </ul>
                 <p className="text-sm font-medium text-accent">{t('waitlist.note')}</p>
+                </>
+                )}
               </div>
 
               <label className="flex flex-col gap-1.5">
@@ -190,7 +203,7 @@ function ProWaitlistInner({ source, className }: ProWaitlistProps) {
 
               <p className="text-xs text-fg-muted">
                 <Trans
-                  i18nKey="waitlist.consent"
+                  i18nKey={isScan ? 'waitlist.scan.consent' : 'waitlist.consent'}
                   components={{
                     // New tab: in the export flow, navigating away would lose the document.
                     privacyLink: <a href={localize('/privacy-policy')} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-fg" />,

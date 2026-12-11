@@ -9,7 +9,8 @@ export const WAITLIST_ENABLED = Boolean(FORM_URL);
 export const PROFESSIONS = ['avocat', 'dpo', 'juriste', 'autre'] as const;
 export type Profession = (typeof PROFESSIONS)[number];
 
-export type WaitlistSource = 'home' | 'export' | 'nav';
+// `scan`: offered when a PDF has no text layer, to measure demand for reading scans (OCR).
+export type WaitlistSource = 'home' | 'export' | 'nav' | 'scan';
 
 export type WaitlistResult = BrevoResult;
 

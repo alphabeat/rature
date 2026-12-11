@@ -5,6 +5,7 @@ export default [
   route('about', 'routes/about.tsx'),
   route('privacy-policy', 'routes/privacy-policy.tsx'),
   route('legal-notice', 'routes/legal-notice.tsx'),
+  route('caviarder-pdf', 'routes/redact-pdf.tsx'),
   route('guides', 'routes/guides.tsx'),
   route('guides/:slug', 'routes/guide.tsx'),
   ...prefix('en', [
@@ -12,6 +13,7 @@ export default [
     route('about', 'routes/about.tsx', { id: 'en/about' }),
     route('privacy-policy', 'routes/privacy-policy.tsx', { id: 'en/privacy-policy' }),
     route('legal-notice', 'routes/legal-notice.tsx', { id: 'en/legal-notice' }),
+    route('redact-pdf', 'routes/redact-pdf.tsx', { id: 'en/redact-pdf' }),
     route('guides', 'routes/guides.tsx', { id: 'en/guides' }),
     route('guides/:slug', 'routes/guide.tsx', { id: 'en/guide' }),
   ]),

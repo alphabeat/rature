@@ -1,7 +1,8 @@
 import type { MetaDescriptor } from 'react-router';
 
 import { entityNodes, PERSON_REF, WEBSITE_REF, webApplication } from '@/lib/entities.ts';
-import { isGuidePath, localizedPath, publicPage, SITE_URL, type Lang, type TranslatedPath } from '@/lib/publicPages.ts';
+import { REDACT_PDF } from '@/content/redactPdf.ts';
+import { isGuidePath, localizedPath, publicPage, SITE_URL, type Lang, type ToolPath, type TranslatedPath } from '@/lib/publicPages.ts';
 
 export const OG_IMAGE = `${SITE_URL}/og-image.png`;
 
@@ -46,8 +47,35 @@ function aboutJsonLd(lang: Lang, title: string) {
   };
 }
 
+function redactPdfJsonLd(lang: Lang) {
+  const { breadcrumb, faq } = REDACT_PDF[lang];
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ...entityNodes(lang),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: lang === 'fr' ? 'Accueil' : 'Home', item: `${SITE_URL}${localizedPath('/', lang)}` },
+          { '@type': 'ListItem', position: 2, name: breadcrumb, item: `${SITE_URL}${localizedPath('/caviarder-pdf', lang)}` },
+        ],
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: faq.items.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+      },
+    ],
+  };
+}
+
+function redactPdfPage(lang: Lang): PageCopy {
+  const { title, description } = REDACT_PDF[lang];
+  return { title, description, jsonLd: redactPdfJsonLd(lang) };
+}
+
 // One entry per public page, both languages side by side so they can't drift.
-const PAGES: Record<TranslatedPath, Record<Lang, PageCopy>> = {
+const PAGES: Record<TranslatedPath | ToolPath, Record<Lang, PageCopy>> = {
+  '/caviarder-pdf': { fr: redactPdfPage('fr'), en: redactPdfPage('en') },
   '/': {
     fr: {
       title: 'Anonymiser un PDF gratuitement, sans envoi de fichier | Rature',

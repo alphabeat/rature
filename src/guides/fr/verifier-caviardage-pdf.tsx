@@ -150,14 +150,17 @@ export const verifierCaviardagePdf: Guide = {
       id: 'comment-rature-caviarde',
       title: 'Comment Rature caviarde un PDF',
       content: (
-        <Ul
-          items={[
-            '**Le texte est retiré, pas recouvert.** Chaque donnée sélectionnée est supprimée du contenu de la page, puis remplacée par un bloc « [OCCULTÉ] ».',
-            '**Les images sont traitées.** Les logos, signatures et tampons sélectionnés sont occultés ou supprimés du fichier.',
-            '**Les métadonnées sont effacées** à l\'export : titre, auteur, logiciel et dates d\'origine.',
-            '**Tout se passe dans votre navigateur.** Le PDF n\'est envoyé à aucun serveur, et le code est ouvert ([GitHub](https://github.com/alphabeat/rature)) : chacun peut vérifier ce qu\'il fait.',
-          ]}
-        />
+        <>
+          <Ul
+            items={[
+              '**Le texte est retiré, pas recouvert.** Chaque donnée sélectionnée est supprimée du contenu de la page, puis remplacée par un bloc « [OCCULTÉ] ».',
+              '**Les images sont traitées.** Les logos, signatures et tampons sélectionnés sont occultés ou supprimés du fichier.',
+              '**Les métadonnées sont effacées** à l\'export : titre, auteur, logiciel et dates d\'origine.',
+              '**Tout se passe dans votre navigateur.** Le PDF n\'est envoyé à aucun serveur, et le code est ouvert ([GitHub](https://github.com/alphabeat/rature)) : chacun peut vérifier ce qu\'il fait.',
+            ]}
+          />
+          <P>{'[Caviardez votre PDF ici](/caviarder-pdf), sans l\'envoyer.'}</P>
+        </>
       ),
     },
   ],
