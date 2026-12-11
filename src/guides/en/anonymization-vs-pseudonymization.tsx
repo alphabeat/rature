@@ -4,8 +4,8 @@ import type { Guide } from '@/guides/types.ts';
 
 export const anonymizationVsPseudonymization: Guide = {
   path: '/guides/anonymisation-vs-pseudonymisation',
-  title: 'Anonymization vs pseudonymization: the difference | Rature',
-  description: 'Anonymization is irreversible and takes data out of the GDPR; pseudonymization is reversible and the data stays personal. Definitions and examples.',
+  title: 'Anonymization vs pseudonymization under the GDPR | Rature',
+  description: 'What anonymized and pseudonymized data mean under the GDPR, the difference in one table, the 3 criteria for real anonymization and the 2025 EU Court of Justice ruling.',
   ogTitle: 'Anonymization or pseudonymization: the difference, with examples',
   heading: 'Anonymization or pseudonymization: what is the difference?',
   breadcrumb: 'Anonymization or pseudonymization',

@@ -124,6 +124,7 @@ function DocumentLayoutInner() {
           imageMethod={imageMethod}
           onImageMethodChange={setImageMethod}
           onClose={() => setShowExport(false)}
+          askUseCase={!isSample}
           onDownload={async ({ removeMetadata, exportFileName }) => {
             try {
               let doc = redactedDocument;

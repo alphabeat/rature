@@ -7,6 +7,7 @@ import { useAnonymization } from '@/hooks/useAnonymization.ts';
 import { NER_MODELS } from '@/models/utils.ts';
 import { usePdfProcessing } from '@/hooks/usePdfProcessing.ts';
 import { textCoverage } from '@/lib/pdf/textCoverage.ts';
+import { ProWaitlist } from '@/components/ProWaitlist.tsx';
 
 type GroupedByNameEntity = {
   text: string;
@@ -398,6 +399,7 @@ export const DetectionSidebar = React.memo(function DetectionSidebar({
             {coverage !== 'full' && (
               <p className="text-fg-muted leading-relaxed">{t('sidebar.zeroEntities.nextStep')}</p>
             )}
+            {coverage !== 'full' && <ProWaitlist source="scan" className="mt-2" />}
           </div>
         )}
 

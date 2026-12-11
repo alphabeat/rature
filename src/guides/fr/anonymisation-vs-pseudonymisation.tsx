@@ -4,8 +4,8 @@ import type { Guide } from '@/guides/types.ts';
 
 export const anonymisationVsPseudonymisation: Guide = {
   path: '/guides/anonymisation-vs-pseudonymisation',
-  title: 'Anonymisation vs pseudonymisation : la différence | Rature',
-  description: 'L\'anonymisation est irréversible et sort les données du RGPD ; la pseudonymisation est réversible, les données restent personnelles. Définitions CNIL, exemples.',
+  title: 'Anonymisation, pseudonymisation : définition et différence | Rature',
+  description: 'Définitions CNIL de l\'anonymisation et de la pseudonymisation, la différence en un tableau, les 3 critères d\'une anonymisation réussie et l\'arrêt CJUE de 2025.',
   ogTitle: 'Anonymisation ou pseudonymisation : la différence, exemples à l\'appui',
   heading: 'Anonymisation ou pseudonymisation : quelle différence ?',
   breadcrumb: 'Anonymisation ou pseudonymisation',

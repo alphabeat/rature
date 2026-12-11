@@ -155,6 +155,7 @@
     "notPdf": "Rature only reads PDFs for now. From Word: File > Save As > PDF."
   },
   "footer": {
+    "redact": "Redact a PDF",
     "source": "Source code",
     "privacy": "Privacy policy",
     "legal": "Legal notice"
@@ -449,7 +450,7 @@
       "stats": {
         "title": "Analytics",
         "description1": "We use a self-hosted instance of <umamiLink>Umami Analytics</umamiLink> to collect anonymous usage statistics to help improve Rature. Umami does not use cookies, does not collect any personal data, and is fully GDPR-compliant.",
-        "description2": "We track: page views, device and browser information, approximate location (country, region, city), traffic sources, and usage events (PDF selected, extension of a rejected file, analysis duration and number of detected items, technical errors, export and download). No file name or document content is ever collected. See our <policyLink>privacy policy</policyLink> for details.",
+        "description2": "We track: page views, device and browser information, approximate location (country, region, city), traffic sources, and usage events (PDF selected, extension of a rejected file, analysis duration and number of detected items, technical errors, export and download, answer to the question about what the document is for). No file name or document content is ever collected. See our <policyLink>privacy policy</policyLink> for details.",
         "description3": "Analytics is enabled by default. You can opt out at any time: your preference is saved locally in your browser.",
         "subscribe": "Enable",
         "unsubscribe": "Disable"
@@ -768,12 +769,12 @@
       "li3": "<bold>Location</bold> (e.g.: city, region and country).",
       "li4": "<bold>Traffic source</bold> (e.g.: from where you've reached Rature).",
       "li5": "<bold>Technical errors</bold> (e.g.: model loading or analysis failure, for debugging).",
-      "li6": "<bold>Usage events</bold> (e.g.: PDF selected, extension of a rejected file, analysis duration and number of detected items, export and download). File names and contents are never collected.",
+      "li6": "<bold>Usage events</bold> (e.g.: PDF selected, extension of a rejected file, analysis duration and number of detected items, export and download, answer to the question about what the document is for). File names and contents are never collected.",
       "p3": "<bold>This information cannot in any way identify a user or a document.</bold>",
       "waitlist": {
         "title": "3.1 Rature Pro waitlist (optional)",
         "p1": "If you choose to join the Rature Pro waitlist, we collect <bold>your email address</bold> and, if you provide it, <bold>your profession</bold>. No document or document content is sent.",
-        "li1": "<bold>Purpose</bold>: notifying you when Rature Pro launches and, where relevant, asking you about your needs. This data is never sold or used for anything else.",
+        "li1": "<bold>Purpose</bold>: notifying you when Rature Pro launches, or when scan reading ships if you signed up for that, and, where relevant, asking you about your needs. This data is never sold or used for anything else.",
         "li2": "<bold>Legal basis</bold>: your consent, which you can withdraw at any time.",
         "li3": "<bold>Processor</bold>: <brevoLink>Brevo</brevoLink> (Sendinblue SAS, Paris), which hosts the list in the European Union.",
         "li4": "<bold>Retention</bold>: until you unsubscribe, and at the latest 12 months after Rature Pro launches or the project is dropped.",
@@ -801,7 +802,7 @@
     "s4": {
       "title": "4. Cookies and trackers",
       "p1": "Rature <bold>uses no cookies</bold> and installs no trackers on your device.",
-      "p2": "Your browser's local storage only keeps your preferences (language, theme) and the number of documents you have downloaded, so that a call is offered to you only once. This information never leaves your device."
+      "p2": "Your browser's local storage only keeps your preferences (language, theme) and the number of documents you have downloaded, so that a call is offered to you only once, and whether you answered the question about what the document is for, so that it is not asked again. This information never leaves your device."
     },
     "s5": {
       "title": "5. Your rights",
@@ -952,6 +953,14 @@
     "success": {
       "title": "You're on the list",
       "desc": "You will be the first to hear when Rature Pro opens, with 1 month free."
+    },
+    "scan": {
+      "cta": "Rature cannot read scanned documents yet. Do you often deal with them?",
+      "action": "Tell me if scan reading ships",
+      "title": "Reading scanned documents",
+      "desc": "Rature cannot read the text of a scan yet (OCR). Leave your email and I will let you know if this feature ships. No document is sent.",
+      "consent": "Your email and profession are sent to Brevo, only to tell you about this feature and the Rature Pro launch. Unsubscribe at any time. <privacyLink>Privacy policy</privacyLink>",
+      "successDesc": "You will be told if Rature learns to read scans."
     }
   },
   "languageSuggestion": {
@@ -976,6 +985,17 @@
     "success": {
       "title": "Message sent",
       "desc": "Thank you, I will read it and reply by email."
+    }
+  },
+  "useCase": {
+    "question": "What is this document for?",
+    "hint": "One anonymous click: it tells me what Rature is used for.",
+    "options": {
+      "litigation": "Litigation",
+      "access-request": "GDPR access request",
+      "hr": "HR file",
+      "ai": "Before an AI tool (ChatGPT, Copilot)",
+      "other": "Other"
     }
   }
 }

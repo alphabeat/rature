@@ -3,9 +3,11 @@ import { X, Download, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ProWaitlist } from '@/components/ProWaitlist.tsx';
 import { ContactPrompt } from '@/components/workflow/ContactPrompt.tsx';
+import { UseCaseQuestion } from '@/components/workflow/UseCaseQuestion.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { track } from '@/lib/analytics.ts';
 import { claimContactPrompt } from '@/lib/contactPrompt.ts';
+import { hasAnsweredUseCase } from '@/lib/useCase.ts';
 import type { GroupedEntity, ImageRedactionMethod } from '@/types/index.ts';
 
 interface ExportModalProps {
@@ -15,13 +17,15 @@ interface ExportModalProps {
   imageMethod: ImageRedactionMethod
   onImageMethodChange: (method: ImageRedactionMethod) => void
   onClose: () => void
+  // False for the sample document: its downloads say nothing about real use.
+  askUseCase: boolean
   // Resolves to true once the file is downloaded, false if the export failed.
   onDownload: (opts: { removeMetadata: boolean; exportFileName: string }) => Promise<boolean>
 }
 
 type ReplaceMode = 'redacted' | 'pseudonym';
 
-export function ExportModal({ entities, fileName, includedImageCount, imageMethod, onImageMethodChange, onClose, onDownload }: ExportModalProps) {
+export function ExportModal({ entities, fileName, includedImageCount, imageMethod, onImageMethodChange, onClose, askUseCase, onDownload }: ExportModalProps) {
   const { t } = useTranslation();
   const [replaceMode, setReplaceMode] = useState<ReplaceMode>('redacted');
   const [removeMetadata, setRemoveMetadata] = useState(true);
@@ -29,6 +33,8 @@ export function ExportModal({ entities, fileName, includedImageCount, imageMetho
   const [isDownloading, setIsDownloading] = useState(false);
   // Download threshold (2 or 5) when the contact prompt is shown, null otherwise.
   const [contactNth, setContactNth] = useState<number | null>(null);
+  // The use-case question comes first; the waitlist or contact prompt only once it is answered.
+  const [askingUseCase, setAskingUseCase] = useState(false);
   // Closing the modal while the contact prompt is shown and unclicked counts as a dismissal.
   const contactPending = useRef<number | null>(null);
 
@@ -59,6 +65,16 @@ export function ExportModal({ entities, fileName, includedImageCount, imageMetho
     return () => window.removeEventListener('keydown', handleKey);
   }, [onClose]);
 
+  // Claimed only when shown: a contact prompt skipped behind the question comes back next download.
+  const revealFollowUp = () => {
+    const nth = claimContactPrompt();
+    if (nth !== null) {
+      contactPending.current = nth;
+      track('contact-prompt-shown', { nth });
+      setContactNth(nth);
+    }
+  };
+
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
@@ -66,12 +82,8 @@ export function ExportModal({ entities, fileName, includedImageCount, imageMetho
       const fileName = effectiveFileName || t('export.defaultFileName');
 
       if (await onDownload({ removeMetadata, exportFileName: fileName })) {
-        const nth = claimContactPrompt();
-        if (nth !== null) {
-          contactPending.current = nth;
-          track('contact-prompt-shown', { nth });
-          setContactNth(nth);
-        }
+        if (askUseCase && !hasAnsweredUseCase()) setAskingUseCase(true);
+        else revealFollowUp();
         setDone(true);
       }
     } finally {
@@ -272,7 +284,9 @@ export function ExportModal({ entities, fileName, includedImageCount, imageMetho
                 {t('export.successDesc')}
               </p>
             </div>
-            {contactNth !== null ? (
+            {askingUseCase ? (
+              <UseCaseQuestion onAnswer={() => { setAskingUseCase(false); revealFollowUp(); }} />
+            ) : contactNth !== null ? (
               <ContactPrompt nth={contactNth} onContact={() => { contactPending.current = null; }} />
             ) : (
               <ProWaitlist

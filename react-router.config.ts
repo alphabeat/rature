@@ -3,13 +3,13 @@ import { join } from 'node:path';
 
 import type { Config } from '@react-router/dev/config';
 
-import { GUIDE_PATHS, GUIDES_DATE, isGuidePath, localizedPath, PRERENDER_PATHS, PUBLIC_PATHS, SITE_URL } from './src/lib/publicPages.ts';
+import { GUIDE_PATHS, GUIDES_DATE, isGuidePath, localizedPath, PRERENDER_PATHS, PUBLIC_PATHS, SITE_URL, TOOL_PATHS } from './src/lib/publicPages.ts';
 
 // Rendered by the splat route, then moved to `404.html` for nginx's `error_page`.
 const NOT_FOUND_PATH = '/404';
 
 function sitemap(): string {
-  const paths = [...PUBLIC_PATHS, ...Object.keys(GUIDE_PATHS)];
+  const paths = [...PUBLIC_PATHS, ...Object.keys(TOOL_PATHS), ...Object.keys(GUIDE_PATHS)];
   const urls = paths.flatMap((path) => {
     const alternates = [
       ['fr', path],
