@@ -43,6 +43,20 @@ export function Footer() {
           </Link>
           <p className="text-sm text-fg/80">•</p>
           <Link
+            to={localize('/anonymiser-decision-de-justice')}
+            className="text-sm text-fg/70 hover:text-fg transition-colors"
+          >
+            {t('footer.courtDecision')}
+          </Link>
+          <p className="text-sm text-fg/80">•</p>
+          <Link
+            to={localize('/occulter-donnees-tiers')}
+            className="text-sm text-fg/70 hover:text-fg transition-colors"
+          >
+            {t('footer.thirdPartyData')}
+          </Link>
+          <p className="text-sm text-fg/80">•</p>
+          <Link
             to={localize('/guides')}
             className="text-sm text-fg/70 hover:text-fg transition-colors"
           >

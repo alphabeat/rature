@@ -156,6 +156,8 @@
   },
   "footer": {
     "redact": "Redact a PDF",
+    "courtDecision": "Court decisions",
+    "thirdPartyData": "GDPR access requests",
     "source": "Source code",
     "privacy": "Privacy policy",
     "legal": "Legal notice"

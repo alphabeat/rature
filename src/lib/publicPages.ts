@@ -15,6 +15,8 @@ export const GUIDE_PATHS = {
 // Tool pages, French path to English path: their English slugs are translated too.
 export const TOOL_PATHS = {
   '/caviarder-pdf': '/en/redact-pdf',
+  '/anonymiser-decision-de-justice': '/en/anonymize-court-decision',
+  '/occulter-donnees-tiers': '/en/redact-third-party-data',
 } as const;
 
 // Published and last updated, for every guide (pages, JSON-LD and sitemap).
