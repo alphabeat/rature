@@ -44,7 +44,8 @@ export default defineConfig({
 					dest: "node_modules/.vite/deps",
 				},
         {
-          src: "node_modules/onnxruntime-web/dist/*.wasm",
+          // The ONNX runtime builds Transformers.js loads (see token-classification-model.ts).
+          src: "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded{,.asyncify}.{wasm,mjs}",
           dest: ".",
         },
 			]
