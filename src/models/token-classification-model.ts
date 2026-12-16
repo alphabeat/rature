@@ -73,8 +73,16 @@ export class TokenClassificationModel {
         env.localModelPath = this.model;
       }
 
-      if (env.backends.onnx.wasm) {
-        env.backends.onnx.wasm.numThreads = 4;
+      const wasm = env.backends.onnx.wasm;
+      if (wasm) {
+        wasm.numThreads = 4;
+
+        // Transformers.js defaults to the ONNX runtime on jsdelivr. Keep the build it picked
+        // (asyncify, or plain on old Safari) but serve it from this origin: `vite.config.ts` copies it.
+        if (typeof wasm.wasmPaths === 'object') {
+          const sameOrigin = (url?: string | URL) => url && `/${String(url).split('/').pop()}`;
+          wasm.wasmPaths = { mjs: sameOrigin(wasm.wasmPaths.mjs), wasm: sameOrigin(wasm.wasmPaths.wasm) };
+        }
       }
 
       this.classifier = await pipeline<'token-classification'>('token-classification', this.model, {
