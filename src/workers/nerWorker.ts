@@ -34,14 +34,25 @@ async function initializePipeline(modelName: NERModel = 'bertBaseNer', preferred
       nerPipeline = new BertBaseMerModel();
     } 
 
+    // Transformers reports every chunk (thousands per model) and each message re-renders the
+    // loading page: post only when the percent changes, or once a second so a slow download
+    // still shows its megabytes moving and does not count as stalled.
+    let lastPosted = { total: 0, percent: -1, at: 0 };
+
     const { backend, modelTokens } = await nerPipeline.initialize(preferredBackend, (progress) => {
       if (progress.status === 'progress' && progress.loaded !== undefined && progress.total !== undefined && progress.total > 0) {
+        const percent = Math.round((progress.loaded / progress.total) * 100);
+        const now = performance.now();
+        const changed = progress.total !== lastPosted.total || percent !== lastPosted.percent;
+        if (!changed && now - lastPosted.at < 1_000) return;
+        lastPosted = { total: progress.total, percent, at: now };
+
         self.postMessage({
           type: 'download_progress',
           modelName: modelName,
           loaded: progress.loaded,
           total: progress.total,
-          percent: Math.round((progress.loaded / progress.total) * 100),
+          percent,
         });
       }
     });
