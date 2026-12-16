@@ -49,7 +49,6 @@ export function LoadingPage({ onComplete, onRetry }: LoadingPageProps) {
   const cachedRef = useRef(false);
   const coverageRef = useRef<TextCoverage>('full');
   const extractStartedRef = useRef(false);
-  const extractAbortRef = useRef<AbortController | null>(null);
   const nerStartedRef = useRef(false);
   // Set once the analysis completes or fails; until then, leaving the page counts as abandoned.
   const outcomeRef = useRef(false);
@@ -164,12 +163,14 @@ export function LoadingPage({ onComplete, onRetry }: LoadingPageProps) {
   }, [fail, finalize, modelTokens, pageCount, processText, setModelTokens, setNerEntities, startedAt, updateStep]);
 
   // Extraction starts on mount, in parallel with the model load, so a PDF that cannot be read
-  // fails right away instead of after the model download.
+  // fails right away instead of after the model download. Each run owns its abort: leaving the
+  // page cancels it, so it cannot overwrite the next document's state, and when effects are
+  // torn down and run again (StrictMode does it on mount in dev) the extraction restarts.
   useEffect(() => {
-    if (!file || extractStartedRef.current) return;
+    if (!file) return;
     extractStartedRef.current = true;
-    extractAbortRef.current = new AbortController();
-    const { signal } = extractAbortRef.current;
+    const controller = new AbortController();
+    const { signal } = controller;
 
     processFile(file, (done, total) => setExtractProgress({ done, total }), signal)
       .then((extracts) => {
@@ -181,10 +182,11 @@ export function LoadingPage({ onComplete, onRetry }: LoadingPageProps) {
         track('analysis-failed', { stage: 'extract', ...failureDetail(err, pageCount) });
         fail('extract', err instanceof Error ? err.message : String(err));
       });
-  }, [fail, file, pageCount, processFile]);
 
-  // Leaving the page cancels the extraction, so it cannot overwrite the next document's state.
-  useEffect(() => () => extractAbortRef.current?.abort(), []);
+    return () => controller.abort();
+    // `processFile` is a new function on every provider render: depending on it would restart
+    // the extraction each time the provider updates.
+  }, [file]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (workerStatus !== 'ready' || nerStartedRef.current || failure) return;
