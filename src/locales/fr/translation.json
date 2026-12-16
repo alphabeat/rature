@@ -156,6 +156,8 @@
   },
   "footer": {
     "redact": "Caviarder un PDF",
+    "courtDecision": "Décisions de justice",
+    "thirdPartyData": "Demandes d'accès RGPD",
     "source": "Code source",
     "privacy": "Politique de confidentialité",
     "legal": "Mentions légales"

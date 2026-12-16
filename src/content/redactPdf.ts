@@ -1,21 +1,8 @@
+import type { ToolPageCopy } from '@/content/toolPage.ts';
 import type { Lang } from '@/lib/publicPages.ts';
 
-// Copy of the `/caviarder-pdf` tool page, both languages side by side. The same strings feed the
-// page and its JSON-LD (FAQPage). Inline markup as in guides: `[label](/path)`, path in the page's language.
-export interface RedactPdfCopy {
-  title: string;
-  description: string;
-  breadcrumb: string;
-  heading: string;
-  subheading: string;
-  lead: string;
-  fake: { title: string; paragraphs: string[]; guideLink: string };
-  steps: { title: string; items: { title: string; text: string }[] };
-  words: { title: string; items: { term: string; text: string }[]; conclusion: string };
-  faq: { title: string; items: { q: string; a: string }[] };
-}
-
-export const REDACT_PDF: Record<Lang, RedactPdfCopy> = {
+// Copy of the `/caviarder-pdf` tool page, both languages side by side.
+export const REDACT_PDF: Record<Lang, ToolPageCopy> = {
   fr: {
     title: 'Caviarder un PDF gratuitement, texte retiré du fichier | Rature',
     description: 'Caviardez un PDF dans votre navigateur : noms, adresses et numéros sont détectés, puis retirés du fichier, pas seulement noircis. Gratuit, aucun envoi.',
@@ -23,13 +10,13 @@ export const REDACT_PDF: Record<Lang, RedactPdfCopy> = {
     heading: 'Caviarder un PDF',
     subheading: 'Noircir le texte, et le retirer vraiment',
     lead: 'Déposez votre PDF : Rature repère les noms, adresses, emails, téléphones et numéros, vous choisissez ce qu\'il faut masquer, et le texte est retiré du fichier exporté. Tout se passe dans votre navigateur, aucun fichier n\'est envoyé.',
-    fake: {
+    why: {
       title: 'Noircir n\'est pas caviarder',
       paragraphs: [
         'Un rectangle noir ajouté dans Word, dans Aperçu ou dans un lecteur PDF est une forme posée au-dessus du texte. Le surlignage noir change seulement la couleur de fond. Dans les deux cas, le texte reste dans le fichier : un copier-coller, une recherche ou ChatGPT le lisent.',
         'Dans notre test, un contrat noirci dans Word puis exporté en PDF laissait lire 17 données sur 17. Le même contrat passé dans Rature : 0 sur 17.',
       ],
-      guideLink: '[Voir le test complet et vérifier un PDF caviardé](/guides/verifier-caviardage-pdf)',
+      link: '[Voir le test complet et vérifier un PDF caviardé](/guides/verifier-caviardage-pdf)',
     },
     steps: {
       title: 'Caviarder un PDF en 3 étapes',
@@ -65,13 +52,13 @@ export const REDACT_PDF: Record<Lang, RedactPdfCopy> = {
     heading: 'Redact a PDF',
     subheading: 'Black out the text, and actually remove it',
     lead: 'Drop your PDF: Rature finds names, addresses, emails, phone numbers and IDs, you choose what to hide, and the text is removed from the exported file. Everything runs in your browser, no file is uploaded.',
-    fake: {
+    why: {
       title: 'Blacking out is not redacting',
       paragraphs: [
         'A black box added in Word, Preview or a PDF reader is a shape drawn on top of the text. Black highlighting only changes the background color. Either way, the text stays in the file: copy and paste, search or ChatGPT can read it.',
         'In our test, a contract blacked out in Word and exported to PDF still exposed 17 of 17 data points. The same contract through Rature: 0 of 17.',
       ],
-      guideLink: '[See the full test and how to check a redacted PDF](/en/guides/check-pdf-redaction)',
+      link: '[See the full test and how to check a redacted PDF](/en/guides/check-pdf-redaction)',
     },
     steps: {
       title: 'Redact a PDF in 3 steps',

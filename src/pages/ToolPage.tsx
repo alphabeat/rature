@@ -8,14 +8,15 @@ import { Footer } from '@/components/home/Footer.tsx';
 import { HomeSection } from '@/components/home/HomeSection.tsx';
 import { MobileSendLink } from '@/components/home/MobileSendLink.tsx';
 import { Navbar } from '@/components/Navbar.tsx';
-import { REDACT_PDF } from '@/content/redactPdf.ts';
+import { TOOL_PAGES } from '@/content/toolPage.ts';
 import { useDropZoneHandlers } from '@/hooks/useDropZoneHandlers.ts';
+import type { ToolPath } from '@/lib/publicPages.ts';
 
-// Tool page for "caviarder / noircir / masquer un PDF": the drop zone comes first, then why
-// blacking out is not redacting, the 3 steps, the vocabulary and an FAQ.
-export function RedactPdfPage() {
+// Tool page (`/caviarder-pdf` and the use-case pages): the drop zone comes first, then why the page's
+// problem needs a real redaction, the 3 steps, the optional vocabulary and an FAQ.
+export function ToolPage({ path }: { path: ToolPath }) {
   const { i18n } = useTranslation();
-  const copy = REDACT_PDF[i18n.language === 'en' ? 'en' : 'fr'];
+  const copy = TOOL_PAGES[path][i18n.language === 'en' ? 'en' : 'fr'];
   const { handleFileSelected, handleSampleSelected } = useDropZoneHandlers();
 
   return (
@@ -46,10 +47,10 @@ export function RedactPdfPage() {
       </section>
 
       <div className="mx-auto w-full max-w-6xl px-6 pt-20 pb-24 flex flex-col gap-24">
-        <HomeSection id="fake-redaction" title={copy.fake.title}>
+        <HomeSection id="why" title={copy.why.title}>
           <div className="max-w-2xl flex flex-col gap-4 text-base leading-7 text-fg-muted">
-            {copy.fake.paragraphs.map(text => <p key={text}>{text}</p>)}
-            <p><Inline text={copy.fake.guideLink} /></p>
+            {copy.why.paragraphs.map(text => <p key={text}>{text}</p>)}
+            {copy.why.link && <p><Inline text={copy.why.link} /></p>}
           </div>
         </HomeSection>
 
@@ -59,18 +60,20 @@ export function RedactPdfPage() {
           </div>
         </HomeSection>
 
-        <HomeSection id="words" title={copy.words.title}>
-          <div className="max-w-2xl flex flex-col gap-4 text-base leading-7 text-fg-muted">
-            <dl className="flex flex-col gap-3">
-              {copy.words.items.map(item => (
-                <div key={item.term}>
-                  <dt className="inline font-semibold text-fg">{item.term}</dt> : <dd className="inline">{item.text}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="text-fg">{copy.words.conclusion}</p>
-          </div>
-        </HomeSection>
+        {copy.words && (
+          <HomeSection id="words" title={copy.words.title}>
+            <div className="max-w-2xl flex flex-col gap-4 text-base leading-7 text-fg-muted">
+              <dl className="flex flex-col gap-3">
+                {copy.words.items.map(item => (
+                  <div key={item.term}>
+                    <dt className="inline font-semibold text-fg">{item.term}</dt> : <dd className="inline">{item.text}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-fg">{copy.words.conclusion}</p>
+            </div>
+          </HomeSection>
+        )}
 
         {/* Native <details>, as on the home page: every answer is in the prerendered HTML. */}
         <HomeSection id="faq" title={copy.faq.title}>

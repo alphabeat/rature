@@ -1,7 +1,7 @@
 import type { MetaDescriptor } from 'react-router';
 
 import { entityNodes, PERSON_REF, WEBSITE_REF, webApplication } from '@/lib/entities.ts';
-import { REDACT_PDF } from '@/content/redactPdf.ts';
+import { TOOL_PAGES } from '@/content/toolPage.ts';
 import { isGuidePath, localizedPath, publicPage, SITE_URL, type Lang, type ToolPath, type TranslatedPath } from '@/lib/publicPages.ts';
 
 export const OG_IMAGE = `${SITE_URL}/og-image.png`;
@@ -47,8 +47,8 @@ function aboutJsonLd(lang: Lang, title: string) {
   };
 }
 
-function redactPdfJsonLd(lang: Lang) {
-  const { breadcrumb, faq } = REDACT_PDF[lang];
+function toolPageJsonLd(path: ToolPath, lang: Lang) {
+  const { breadcrumb, faq } = TOOL_PAGES[path][lang];
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -57,7 +57,7 @@ function redactPdfJsonLd(lang: Lang) {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: lang === 'fr' ? 'Accueil' : 'Home', item: `${SITE_URL}${localizedPath('/', lang)}` },
-          { '@type': 'ListItem', position: 2, name: breadcrumb, item: `${SITE_URL}${localizedPath('/caviarder-pdf', lang)}` },
+          { '@type': 'ListItem', position: 2, name: breadcrumb, item: `${SITE_URL}${localizedPath(path, lang)}` },
         ],
       },
       {
@@ -68,14 +68,19 @@ function redactPdfJsonLd(lang: Lang) {
   };
 }
 
-function redactPdfPage(lang: Lang): PageCopy {
-  const { title, description } = REDACT_PDF[lang];
-  return { title, description, jsonLd: redactPdfJsonLd(lang) };
+function toolPage(path: ToolPath): Record<Lang, PageCopy> {
+  const page = (lang: Lang): PageCopy => {
+    const { title, description } = TOOL_PAGES[path][lang];
+    return { title, description, jsonLd: toolPageJsonLd(path, lang) };
+  };
+  return { fr: page('fr'), en: page('en') };
 }
 
 // One entry per public page, both languages side by side so they can't drift.
 const PAGES: Record<TranslatedPath | ToolPath, Record<Lang, PageCopy>> = {
-  '/caviarder-pdf': { fr: redactPdfPage('fr'), en: redactPdfPage('en') },
+  '/caviarder-pdf': toolPage('/caviarder-pdf'),
+  '/anonymiser-decision-de-justice': toolPage('/anonymiser-decision-de-justice'),
+  '/occulter-donnees-tiers': toolPage('/occulter-donnees-tiers'),
   '/': {
     fr: {
       title: 'Anonymiser un PDF gratuitement, sans envoi de fichier | Rature',
