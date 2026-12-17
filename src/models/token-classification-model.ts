@@ -25,7 +25,15 @@ type InitOptions = {
   ignoredLabels?: string[];
 };
 
-type Candidate = NERPipelineEntity & { position: number };
+// In priority order: where matches overlap, the first type wins (a URL containing a date,
+// `/2008-05-01/`, stays one URL).
+const REGEX_ENTITIES: [CustomEntity['type'], RegExp][] = [
+  ['R-EMAIL', EMAIL_REGEX],
+  ['R-URL', URL_REGEX],
+  ['R-DATE', DATE_REGEX],
+  ['R-ID', ID_REGEX],
+  ['R-IP', IP_ADDRESS_REGEX],
+];
 
 /** Steps of `process()`, reported so a stall or an error can be traced to one of them. */
 export type NERStep = 'classify' | 'regex' | 'merge' | 'offsets' | 'aggregate' | 'expand' | 'dedupe';
@@ -37,8 +45,7 @@ export class TokenClassificationModel {
   public fullText: string = "";
   public textGroupedByPage: string[] = [];
   public rawPipelineEntities: NERPipelineEntity[] = [];
-  public regexEntities: CustomEntity[] = [];
-  public mergedEntities: NERPipelineEntity[] = [];
+  public regexEntities: EntityWithOffset[] = [];
   public entitiesWithOffset: EntityWithOffset[] = [];
   public entities: GroupedEntity[] = [];
 
@@ -123,13 +130,13 @@ export class TokenClassificationModel {
     onStep?.('regex');
     this.regexEntities = this.extractRegexEntities();
 
+    // Reconstruct indexes (start/end) for each token
+    onStep?.('offsets');
+    const tokenEntities = this.buildOffsets(this.rawPipelineEntities);
+
     // Merge
     onStep?.('merge');
-    this.mergedEntities = this.mergeAllEntities(this.rawPipelineEntities, this.regexEntities);
-
-    // Reconstruct indexes (start/end) for each entity
-    onStep?.('offsets');
-    this.entitiesWithOffset = this.buildOffsets(this.mergedEntities);
+    this.entitiesWithOffset = this.mergeRegexEntities(tokenEntities, this.regexEntities);
 
     // Aggregate
     onStep?.('aggregate');
@@ -233,112 +240,51 @@ export class TokenClassificationModel {
     return rawEntities;
   }
 
+  /**
+   * Regex entities (emails, URLs, dates, IDs, IPs) with their offsets, found on each page's text.
+   * Placed by character offsets, not by matching their tokens against the classifier's: a
+   * string tokenises differently on its own and in context (`▁https` vs `(` `http` `s`).
+   */
   private extractRegexEntities() {
-    const emails = new Set(Array.from(this.fullText.matchAll(EMAIL_REGEX)).map((result) => result[0]));
-    const dates = new Set(Array.from(this.fullText.matchAll(DATE_REGEX)).map((result) => result[0]));
-    const urls = new Set(Array.from(this.fullText.matchAll(URL_REGEX)).map((result) => result[0]));
-    const ids = new Set(Array.from(this.fullText.matchAll(ID_REGEX)).map((result) => result[0]));
-    const ipAddresses = new Set(Array.from(this.fullText.matchAll(IP_ADDRESS_REGEX)).map((result) => result[0]));
+    const regexEntities: EntityWithOffset[] = [];
 
-    const regexEntities: CustomEntity[] = [
-      ...Array.from(emails).map((email) => ({
-        type: 'R-EMAIL' as const,
-        word: email.trim(),
-      })),
-      // URLs before dates: a URL containing a date (`/2008-05-01/`) must be merged whole.
-      ...Array.from(urls).map((url) => ({
-        type: 'R-URL' as const,
-        word: url.trim(),
-      })),
-      ...Array.from(dates).map((date) => ({
-        type: 'R-DATE' as const,
-        word: date.trim(),
-      })),
-      ...Array.from(ids).map((id) => ({
-        type: 'R-ID' as const,
-        word: id.trim(),
-      })),
-      ...Array.from(ipAddresses).map((ipAddress) => ({
-        type: 'R-IP' as const,
-        word: ipAddress.trim(),
-      })),
-    ].filter((entity) => !!entity.word);
+    this.textGroupedByPage.forEach((pageText, pageIndex) => {
+      const onPage: EntityWithOffset[] = [];
+
+      for (const [type, regex] of REGEX_ENTITIES) {
+        for (const match of pageText.matchAll(regex)) {
+          const text = match[0].trim();
+          if (!text) continue;
+
+          const start = match.index + match[0].indexOf(text);
+          const end = start + text.length;
+          if (onPage.some((entity) => start < entity.end && entity.start < end)) continue;
+
+          onPage.push({ text, type, scores: [1], start, end, page: pageIndex + 1 });
+        }
+      }
+
+      regexEntities.push(...onPage);
+    });
 
     return regexEntities;
   }
 
-  private mergeAllEntities(rawEntities: NERPipelineEntity[], regexEntities: CustomEntity[]) {
-    if (!this.classifier) {
-      throw new Error("Please call initialize() first.");
-    }
-
-    const mergedEntities: NERPipelineEntity[] = [...rawEntities];
-    const tokenizer = this.classifier.tokenizer;
-
+  /**
+   * Adds the regex entities and drops the classifier entities that overlap one: the model can
+   * tag the words around an email as part of it (`jean@exemple.fr ou`), the regex is exact.
+   */
+  private mergeRegexEntities(entities: EntityWithOffset[], regexEntities: EntityWithOffset[]) {
+    const regexByPage = new Map<number, EntityWithOffset[]>();
     for (const entity of regexEntities) {
-      const { type, word } = entity;
-      // Strip the SentencePiece word prefix, but keep a literal '_' token (`article_lc`).
-      const tokenizedWord = tokenizer.tokenize(word).map((token) => (token.length > 1 ? token.replace(/^[_▁]/, '') : token));
-      let cursor = 0;
-
-      const firstToken = tokenizedWord[0];
-
-      // Grab all raw entities that match the first token
-      const candidates: Candidate[][] = mergedEntities.reduce((acc, entity, index) => {
-        if (entity.word !== firstToken) return acc;
-
-        acc.push([{
-          ...entity,
-          position: index,
-        }]);
-
-        return acc;
-      }, [] as Candidate[][]);
-
-      // Check if all remaining tokens match the next raw entities
-      for (let i = 1; i < tokenizedWord.length; i++) {
-        const token = tokenizedWord[i];
-
-        for (let j = 0; j < candidates.length; j++) {
-          const candidate = candidates[j];
-
-          if (candidate.length === i) {
-            const { position } = candidate[i - 1];
-            const newCandidate = mergedEntities[position + 1];
-
-            // The candidate's first token can be the document's last one.
-            if (newCandidate?.word === token) {
-              candidates[j].push({
-                ...newCandidate,
-                position: position + 1,
-              });
-            }
-          }
-        }
-      }
-
-      // Candidates that fully match are the ones with the same length as the tokenized word
-      const validCandidates = candidates.filter((candidate) => candidate.length === tokenizedWord.length);
-
-      // Finally we find & replace each raw entity found with a valid candidate
-      for (const candidate of validCandidates) {
-        const start = candidate[0].position - cursor;
-        const deleteCount = candidate.length;
-
-        const mergedCandidate = {
-          entity: type,
-          score: 1,
-          index: candidate[0].index,
-          word,
-        };
-
-        const deletedRows = mergedEntities.splice(start, deleteCount, mergedCandidate);
-
-        cursor += deletedRows.length - 1;
-      }
+      const onPage = regexByPage.get(entity.page) ?? [];
+      onPage.push(entity);
+      regexByPage.set(entity.page, onPage);
     }
+    const overlapsRegex = (entity: EntityWithOffset) => (regexByPage.get(entity.page) ?? [])
+      .some((regexEntity) => entity.start < regexEntity.end && regexEntity.start < entity.end);
 
-    return mergedEntities;
+    return [...entities.filter((entity) => !overlapsRegex(entity)), ...regexEntities];
   }
 
   private buildOffsets(rawEntities: NERPipelineEntity[]) {
@@ -351,6 +297,9 @@ export class TokenClassificationModel {
 
     for (let i = 0; i < rawEntities.length; i++) {
       const token = rawEntities[i];
+      // Whitespace-only tokens (some tokenizers emit one for the spaces left by empty pages)
+      // carry no text, and searching for a space would move the cursor to the wrong page.
+      if (!token.word.trim()) continue;
       const firstChar = token.word.replace('##', '')[0];
       if (!firstChar) continue;
 
